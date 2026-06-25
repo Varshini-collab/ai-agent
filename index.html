@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Hub | Placement Preparation Command Center</title>
+    <!-- Tailwind CSS v4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Canvas Confetti CDN (For interactive reward feel) -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Custom Ambient Background Glows */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glow-emerald:hover {
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.2);
+        }
+        /* Custom scrollbar for sleek look */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="bg-[#0b0f19] text-slate-100 min-h-screen font-sans antialiased bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-[#0b0f19] to-[#05070c]">
+
+    <div class="container mx-auto px-4 py-6 max-w-7xl animate-fade-in">
+        
+        <!-- Premium Header Area -->
+        <header class="flex flex-col md:flex-row justify-between items-center mb-8 bg-slate-900/40 p-6 rounded-3xl border border-slate-800/60 backdrop-blur-md">
+            <div class="flex items-center gap-4">
+                <div class="h-12 w-12 rounded-2xl bg-gradient-to-tr from-emerald-400 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                    <i class="fa-solid fa-graduation-cap text-xl text-slate-900"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">ProPrep Hub</h1>
+                        <span class="text-[10px] uppercase font-bold tracking-widest bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded-md border border-emerald-500/20">v2.0 Live</span>
+                    </div>
+                    <p class="text-xs md:text-sm text-slate-400">Interactive Analytics & Interview Preparation Command Center</p>
+                </div>
+            </div>
+            
+            <!-- Quick Metrics Header pill -->
+            <div class="flex gap-3 mt-4 md:mt-0">
+                <div class="bg-slate-950/60 px-4 py-2.5 rounded-xl border border-slate-800 flex items-center gap-3">
+                    <div class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
+                    <span class="text-xs text-slate-400 font-medium">Mastery Rate: <span id="mastery-rate" class="text-slate-200 font-bold">0%</span></span>
+                </div>
+                <button id="export-csv" class="bg-slate-800 hover:bg-slate-700 text-xs font-semibold px-4 py-2.5 rounded-xl border border-slate-700 flex items-center gap-2 transition-all cursor-pointer">
+                    <i class="fa-solid fa-file-csv text-emerald-400 text-sm"></i> Export Data
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Counter Row Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="glass-panel p-4 rounded-2xl flex items-center justify-between shadow-sm">
+                <div>
+                    <p class="text-xs text-slate-400 uppercase font-bold tracking-wider">Total Logged</p>
+                    <h3 id="stat-total" class="text-2xl font-black mt-1 text-slate-100">0</h3>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-800/80 text-cyan-400"><i class="fa-solid fa-layer-group text-lg"></i></div>
+            </div>
+            <div class="glass-panel p-4 rounded-2xl flex items-center justify-between shadow-sm">
+                <div>
+                    <p class="text-xs text-slate-400 uppercase font-bold tracking-wider">Mastered 🔥</p>
+                    <h3 id="stat-mastered" class="text-2xl font-black mt-1 text-emerald-400">0</h3>
+                </div>
+                <div class="p-3 rounded-xl bg-emerald-500/10 text-emerald-400"><i class="fa-solid fa-circle-check text-lg"></i></div>
+            </div>
+            <div class="glass-panel p-4 rounded-2xl flex items-center justify-between shadow-sm">
+                <div>
+                    <p class="text-xs text-slate-400 uppercase font-bold tracking-wider">In Progress</p>
+                    <h3 id="stat-progress" class="text-2xl font-black mt-1 text-blue-400">0</h3>
+                </div>
+                <div class="p-3 rounded-xl bg-blue-500/10 text-blue-400"><i class="fa-solid fa-spinner text-lg"></i></div>
+            </div>
+            <div class="glass-panel p-4 rounded-2xl flex items-center justify-between shadow-sm">
+                <div>
+                    <p class="text-xs text-slate-400 uppercase font-bold tracking-wider">Revision Needed</p>
+                    <h3 id="stat-revision" class="text-2xl font-black mt-1 text-amber-400">0</h3>
+                </div>
+                <div class="p-3 rounded-xl bg-amber-500/10 text-amber-400"><i class="fa-solid fa-clock-rotate-left text-lg"></i></div>
+            </div>
+        </div>
+
+        <!-- Layout Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+            
+            <!-- Left Grid: Form Control & Beautiful Charts -->
+            <div class="space-y-6">
+                <!-- Input Panel -->
+                <div class="glass-panel p-6 rounded-3xl glow-emerald transition-all duration-300">
+                    <div class="flex items-center gap-2 mb-4">
+                        <i class="fa-solid fa-circle-plus text-emerald-400 text-lg"></i>
+                        <h2 class="text-lg font-bold text-slate-200">Log Topic / Task</h2>
+                    </div>
+                    
+                    <form id="tracker-form" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Topic or Challenge Name</label>
+                            <input type="text" id="topic-title" required placeholder="e.g., Backtracking N-Queens, Indexing in DBMS" 
+                                class="w-full bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-all placeholder:text-slate-600">
+                        </div>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Category</label>
+                                <select id="topic-category" class="w-full bg-slate-950/60 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-300 focus:outline-none focus:border-emerald-500 cursor-pointer">
+                                    <option value="DSA">Data Structures & Algos</option>
+                                    <option value="DBMS">DBMS</option>
+                                    <option value="OS">Operating Systems</option>
+                                    <option value="CN">Computer Networks</option>
+                                    <option value="Aptitude">Aptitude & Logic</option>
+                                    <option value="System Design">System Design</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Difficulty</label>
+                                <select id="topic-difficulty" class="w-full bg-slate-950/60 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-300 focus:outline-none focus:border-emerald-500 cursor-pointer">
+                                    <option value="Easy">🟢 Easy</option>
+                                    <option value="Medium" selected>🟡 Medium</option>
+                                    <option value="Hard">🔴 Hard</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Preparation Status</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="relative cursor-pointer border border-slate-800 bg-slate-950/30 rounded-xl p-2.5 text-center flex flex-col items-center justify-center gap-1 transition-all hover:bg-slate-800/40 has-[:checked]:border-amber-500/60 has-[:checked]:bg-amber-500/5 group">
+                                    <input type="radio" name="status" value="Revision Needed" class="hidden" checked>
+                                    <i class="fa-solid fa-arrows-rotate text-amber-400/70 group-hover:scale-110 transition"></i>
+                                    <span class="text-[10px] font-bold text-amber-400 tracking-wide">Revision</span>
+                                </label>
+                                <label class="relative cursor-pointer border border-slate-800 bg-slate-950/30 rounded-xl p-2.5 text-center flex flex-col items-center justify-center gap-1 transition-all hover:bg-slate-800/40 has-[:checked]:border-emerald-500/60 has-[:checked]:bg-emerald-500/5 group">
+                                    <input type="radio" name="status" value="Mastered" class="hidden">
+                                    <i class="fa-solid fa-crown text-emerald-400/70 group-hover:scale-110 transition"></i>
+                                    <span class="text-[10px] font-bold text-emerald-400 tracking-wide">Mastered</span>
+                                </label>
+                                <label class="relative cursor-pointer border border-slate-800 bg-slate-950/30 rounded-xl p-2.5 text-center flex flex-col items-center justify-center gap-1 transition-all hover:bg-slate-800/40 has-[:checked]:border-blue-500/60 has-[:checked]:bg-blue-500/5 group">
+                                    <input type="radio" name="status" value="In Progress" class="hidden">
+                                    <i class="fa-solid fa-bolt text-blue-400/70 group-hover:scale-110 transition"></i>
+                                    <span class="text-[10px] font-bold text-blue-400 tracking-wide">In Progress</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-slate-950 font-bold py-3 px-4 rounded-xl hover:opacity-90 active:scale-[0.98] transition shadow-lg shadow-emerald-500/10 cursor-pointer text-sm mt-2">
+                            Add to Command Center
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Visual Charts Matrix -->
+                <div class="glass-panel p-6 rounded-3xl flex flex-col items-center">
+                    <div class="w-full flex justify-between items-center mb-4">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie text-cyan-400"></i>
+                            <h2 class="text-base font-bold text-slate-200">Category Analytics</h2>
+                        </div>
+                    </div>
+                    <div class="w-full max-w-[210px] aspect-square relative flex items-center justify-center">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Grid: Intelligent Logs Table -->
+            <div class="lg:col-span-2 glass-panel p-6 rounded-3xl flex flex-col h-[610px]">
+                
+                <!-- Filters Header Toolbar -->
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b border-slate-800/60">
+                    <div class="flex items-center gap-3 w-full sm:w-auto">
+                        <div class="relative w-full sm:w-64">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                            <input type="text" id="search-bar" placeholder="Search saved topics..." 
+                                class="w-full bg-slate-950/60 border border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-200 focus:outline-none focus:border-cyan-500/80 transition-all">
+                        </div>
+                        <select id="filter-category" class="bg-slate-950/60 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-400 focus:outline-none cursor-pointer">
+                            <option value="All">All Streams</option>
+                            <option value="DSA">DSA</option>
+                            <option value="DBMS">DBMS</option>
+                            <option value="OS">OS</option>
+                            <option value="CN">CN</option>
+                            <option value="Aptitude">Aptitude</option>
+                            <option value="System Design">System Design</option>
+                        </select>
+                    </div>
+                    <button id="clear-all" class="text-xs bg-rose-500/10 text-rose-400 border border-rose-500/20 px-3 py-2 rounded-xl hover:bg-rose-500/20 transition cursor-pointer font-semibold flex items-center gap-1">
+                        <i class="fa-solid fa-trash-can"></i> Flush All Logs
+                    </button>
+                </div>
+
+                <!-- Live Data Logs Table Container -->
+                <div class="overflow-y-auto flex-1 pr-1">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="text-slate-500 text-[11px] uppercase tracking-wider font-bold border-b border-slate-800/40">
+                                <th class="pb-3 pl-2">Topic Matrix Details</th>
+                                <th class="pb-3">Category</th>
+                                <th class="pb-3">Difficulty</th>
+                                <th class="pb-3">Status Badge</th>
+                                <th class="pb-3 text-right pr-2">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="log-table-body" class="divide-y divide-slate-800/30 text-xs">
+                            <!-- Dynamic UI rendering -->
+                        </tbody>
+                    </table>
+                    
+                    <!-- Advanced Interactive Empty State -->
+                    <div id="empty-state" class="flex flex-col items-center justify-center text-center py-24 text-slate-500 space-y-3 hidden">
+                        <div class="h-16 w-16 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-700 text-xl shadow-inner">
+                            <i class="fa-solid fa-folder-open animate-bounce"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-slate-400">Command Center Database Empty</p>
+                            <p class="text-xs text-slate-600 max-w-xs mx-auto mt-1">There are currently no metrics recorded. Input records on the left control dock to initialize dashboard modules.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Script Logic Engine -->
+    <script>
+        const form = document.getElementById('tracker-form');
+        const tableBody = document.getElementById('log-table-body');
+        const emptyState = document.getElementById('empty-state');
+        const searchBar = document.getElementById('search-bar');
+        const filterCategory = document.getElementById('filter-category');
+        const clearAllBtn = document.getElementById('clear-all');
+        const exportBtn = document.getElementById('export-csv');
+
+        // State Container
+        let prepData = JSON.parse(localStorage.getItem('premiumPrepData_v2')) || [];
+        let chartInstance = null;
+
+        // Reactive Stats Calculation
+        function updateStatsAndIndicators() {
+            const total = prepData.length;
+            const mastered = prepData.filter(i => i.status === 'Mastered').length;
+            const progress = prepData.filter(i => i.status === 'In Progress').length;
+            const revision = prepData.filter(i => i.status === 'Revision Needed').length;
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-mastered').textContent = mastered;
+            document.getElementById('stat-progress').textContent = progress;
+            document.getElementById('stat-revision').textContent = revision;
+
+            const rate = total > 0 ? Math.round((mastered / total) * 100) : 0;
+            document.getElementById('mastery-rate').textContent = `${rate}%`;
+        }
+
+        // Live Dynamic Analytics Initialization
+        function renderCategoryChart() {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            const categories = ['DSA', 'DBMS', 'OS', 'CN', 'Aptitude', 'System Design'];
+            const metrics = categories.map(cat => prepData.filter(item => item.category === cat).length);
+            
+            if (chartInstance) chartInstance.destroy();
+
+            const activeDataset = metrics.reduce((a, b) => a + b, 0) > 0;
+
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: categories,
+                    datasets: [{
+                        data: activeDataset ? metrics : [1],
+                        backgroundColor: activeDataset ? [
+                            '#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ec4899', '#6366f1'
+                        ] : ['#1e293b'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: { legend: { display: false } },
+                    cutout: '78%'
+                }
+            });
+        }
+
+        // Process Interactive View Rows with Filters
+        function renderLogs() {
+            tableBody.innerHTML = '';
+            const searchKeyword = searchBar.value.toLowerCase().trim();
+            const categoryFilter = filterCategory.value;
+
+            // Filtration logic pipeline
+            const filteredData = prepData.filter(item => {
+                const matchSearch = item.title.toLowerCase().includes(searchKeyword);
+                const matchCategory = (categoryFilter === 'All') || (item.category === categoryFilter);
+                return matchSearch && matchCategory;
+            });
+
+            if (filteredData.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            filteredData.forEach((item, originalIndex) => {
+                // Find index mapped directly back to true master array element
+                const trueIndex = prepData.findIndex(p => p === item);
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-900/60 transition-all group border-b border-slate-850/40';
+
+                // Setup Context badges styling
+                let badgeStyle = 'bg-amber-500/10 text-amber-400 border-amber-500/20';
+                if (item.status === 'Mastered') badgeStyle = 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
+                if (item.status === 'In Progress') badgeStyle = 'bg-blue-500/10 text-blue-400 border-blue-500/20';
+
+                let diffStyle = 'text-emerald-400 bg-emerald-500/5';
+                if (item.difficulty === 'Medium') diffStyle = 'text-amber-400 bg-amber-500/5';
+                if (item.difficulty === 'Hard') diffStyle = 'text-rose-400 bg-rose-500/5';
+
+                tr.innerHTML = `
+                    <td class="py-4 pl-2 font-semibold text-slate-200 group-hover:text-emerald-400 transition max-w-[220px] truncate">${escapeHTML(item.title)}</td>
+                    <td class="py-4 text-slate-400 font-medium">${item.category}</td>
+                    <td class="py-4">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold ${diffStyle}">
+                            ${item.difficulty || 'Medium'}
+                        </span>
+                    </td>
+                    <td class="py-4">
+                        <span class="px-2.5 py-1 rounded-full border text-[10px] font-bold uppercase tracking-wider ${badgeStyle}">
+                            ${item.status}
+                        </span>
+                    </td>
+                    <td class="py-4 text-right pr-2">
+                        <button onclick="deleteRow(${trueIndex})" class="h-7 w-7 rounded-lg bg-slate-950 border border-slate-800 text-slate-500 hover:text-rose-400 hover:border-rose-500/30 transition flex items-center justify-center ml-auto cursor-pointer">
+                            <i class="fa-regular fa-trash-can text-xs"></i>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        // Trigger Interactive Celebration rewards
+        function triggerConfettiReward() {
+            confetti({
+                particleCount: 100,
+                spread: 60,
+                origin: { y: 0.8 },
+                colors: ['#10b981', '#34d399', '#059669', '#3b82f6']
+            });
+        }
+
+        // Save Form Processing Data
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = document.getElementById('topic-title').value.trim();
+            const category = document.getElementById('topic-category').value;
+            const difficulty = document.getElementById('topic-difficulty').value;
+            const status = document.querySelector('input[name="status"]:checked').value;
+
+            prepData.unshift({ title, category, difficulty, status, timestamp: new Date().toISOString() });
+            
+            if (status === 'Mastered') triggerConfettiReward();
+
+            saveDataPipeline();
+            form.reset();
+            document.getElementById('topic-title').focus();
+        });
+
+        // Delete Row Operation
+        window.deleteRow = function(index) {
+            prepData.splice(index, 1);
+            saveDataPipeline();
+        };
+
+        // Realtime search integration
+        searchBar.addEventListener('input', renderLogs);
+        filterCategory.addEventListener('change', renderLogs);
+
+        // Global Storage Reset Setup
+        clearAllBtn.addEventListener('click', () => {
+            if(confirm('Warning: Are you absolutely sure you want to flush the local database matrix? This action is permanent.')) {
+                prepData = [];
+                saveDataPipeline();
+            }
+        });
+
+        // Export metrics as standard tabular report CSV standard spreadsheet format
+        exportBtn.addEventListener('click', () => {
+            if(prepData.length === 0) return alert('No database structures found to initialize processing matrix export pipeline.');
+            let csvContent = "data:text/csv;charset=utf-8,Topic,Category,Difficulty,Status\n";
+            prepData.forEach(r => {
+                csvContent += `"${r.title.replace(/"/g, '""')}","${r.category}","${r.difficulty || 'Medium'}","${r.status}"\n`;
+            });
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `ProPrep_Export_Report.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+
+        // Consolidated system wide synchronization lifecycle block
+        function saveDataPipeline() {
+            localStorage.setItem('premiumPrepData_v2', JSON.stringify(prepData));
+            updateStatsAndIndicators();
+            renderLogs();
+            renderCategoryChart();
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
+        }
+
+        
+        updateStatsAndIndicators();
+        renderLogs();
+        renderCategoryChart();
+    </script>
+</body>
+</html>
